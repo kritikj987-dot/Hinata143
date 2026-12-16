@@ -15,17 +15,17 @@ module.exports = {
 
   onStart: async function ({ api, event }) {
     const ownerText = `╭─ 👑 Oᴡɴᴇʀ Iɴғᴏ 👑 ─╮
-│ 👤 Nᴀᴍᴇ : ᴀʜᴍᴇᴅ Sᴜᴍᴏɴ 亗
-│ 🧸 Nɪᴄᴋ : Sᴜᴍᴏɴ
+│ 👤 Nᴀᴍᴇ : 𝙰𝚢𝚊𝚗 𝙰𝚑𝚖𝚎𝚍 亗
+│ 🧸 Nɪᴄᴋ : 𝙰𝚢𝚊𝚗
 │ 🎂 Aɢᴇ : 19+
 │ 💘 Rᴇʟᴀᴛɪᴏɴ : Sɪɴɢʟᴇ
-│ 🎓 Pʀᴏғᴇssɪᴏɴ : Job
+│ 🎓 Pʀᴏғᴇssɪᴏɴ : vondami
 │ 📚 Eᴅᴜᴄᴀᴛɪᴏɴ : SSC - 2024
-│ 🏡 Lᴏᴄᴀᴛɪᴏɴ : ᴍʏᴍᴇɴsɪɴɢʜ
+│ 🏡 Lᴏᴄᴀᴛɪᴏɴ : Rajshahi 
 ├─ 🔗 Cᴏɴᴛᴀᴄᴛ ─╮
-│ 📘 Facebook : fb.com/AhmedSumon8790
-│ 💬 Messenger: m.me/61576385979018
-│ 📞 WhatsApp : wa.me/01615197003
+│ 📘 Facebook : fb.com/61596197752294
+│ 💬 Messenger: m.me/61596197752294
+│ 📞 WhatsApp : wa.me/01902997786
 ╰────────────────╯`;
 
     try {
@@ -33,7 +33,7 @@ module.exports = {
       const imgPath = path.join(cacheDir, "owner.png");
       if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
 
-      const imgLink = "https://files.catbox.moe/0o0920.png";
+      const imgLink = "https://files.catbox.moe/up7yfc.jpg";
       const res = await axios.get(imgLink, { responseType: "arraybuffer" });
       fs.writeFileSync(imgPath, Buffer.from(res.data));
 
