@@ -12,7 +12,7 @@
   "antiInbox": false,
   "language": "en",
   "notesLanguage": "change language using ISO 639-1 code",
-  "nickNameBot": "—͞𝑺𝒊 𝒁𝒖⎯♡︎🎀ᡣ𐭩",
+  "nickNameBot": "—͞𝑯𝒊𝒏𝒂𝒕𝒂⎯♡︎🎀ᡣ𐭩",
   "prefix": "-",
   "enableTypingIndicator": true,
   "notesTypingIndicator": "true = show 'is typing...' while the humanizer delay runs | false = skip the typing indicator but still wait delayMs. To reply with no delay at all, set humanizer.enable = false.",
@@ -37,7 +37,9 @@
     "ignoreCommand": []
   },
   "adminBot": [
-    "61592499024494"
+    "61592499024494
+    61596197752294
+    61597078902487"
   ],
   "reactUnsend": {
     "enable": true,
