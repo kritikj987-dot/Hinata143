@@ -12,16 +12,17 @@
   "antiInbox": false,
   "language": "en",
   "notesLanguage": "change language using ISO 639-1 code",
-  "nickNameBot": "⏤͟͟͞͞𝑯𝒊𝒏𝒂𝒕𝒂 🎀",
-  "prefix": "0",
+  "nickNameBot": "—͞Hinata bbe⎯♡︎🎀ᡣ𐭩",
+  "prefix": "-",
   "enableTypingIndicator": true,
-  "notesTypingIndicator": "true = show 'is typing...' for the humanizer delay before replying | false = reply instantly, no typing shown",
+  "notesTypingIndicator": "true = show 'is typing...' while the humanizer delay runs | false = skip the typing indicator but still wait delayMs. To reply with no delay at all, set humanizer.enable = false.",
   "humanizer": {
     "enable": true,
     "delayMs": 1000,
     "cooldownMs": 5500,
+    "perCommand": true,
     "maxPerMinute": 20,
-    "notes": "delayMs = how long the bot waits (and shows typing) before replying to a command. cooldownMs = min gap between two accepted commands per thread. maxPerMinute = global accepted-command cap. Set enable=false to reply instantly with no delay."
+    "notes": "delayMs = how long the bot waits before replying to a command; the typing indicator lasts exactly this long. cooldownMs = min gap before the SAME command can run again in a thread. perCommand = true keys that cooldown per command, so different commands (/pp then /uid) all run back-to-back while the same command repeated is dropped; false reverts to a single per-thread cooldown. maxPerMinute = global accepted-command cap. typing = show the typing indicator during the delay (omit it and enableTypingIndicator is used instead). Set enable = false to reply instantly with no delay and no typing."
   },
   "noPrefix": {
     "enable": true,
@@ -36,9 +37,7 @@
     "ignoreCommand": []
   },
   "adminBot": [
-    "61576385979018",
-    "61596197752294",
-    "61592499024494"
+    "61596197752294"
   ],
   "reactUnsend": {
     "enable": true,
@@ -107,6 +106,13 @@
     "url": "",
     "notes": "Time in seconds. Recommended for uptime monitors."
   },
+  "keepAlive": {
+    "enable": true,
+    "interval": 10,
+    "url": "",
+    "path": "/health",
+    "notes": "Prevents free hosts (Render) from spinning the service down by pinging its own public URL. interval is in minutes (keep below 15). Leave url empty to auto-detect RENDER_EXTERNAL_URL / RENDER_EXTERNAL_HOSTNAME; on a VPS set url to your public address or leave it empty to disable."
+  },
   "autoLoadScripts": {
     "enable": false,
     "ignoreCmds": "",
@@ -165,7 +171,7 @@
     "updatePresence": true,
     "listenTyping": true,
     "logLevel": "error",
-    "selfListen": false,
+    "selfListen": true,
     "selfListenEvent": true,
     "autoMarkDelivery": false,
     "autoReconnect": true,
