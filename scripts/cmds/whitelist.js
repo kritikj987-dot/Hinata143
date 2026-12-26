@@ -1,14 +1,20 @@
+"use strict";
+
 const fs = require("fs-extra");
 const axios = require("axios");
 const path = require("path");
 
 const cfg = global.GoatBot.config;
 
-const GIF_ON = "https://files.catbox.moe/fdnbo4.gif";
-const GIF_OFF = "https://files.catbox.moe/rq14fa.gif";
+const GIF_ON = "https://files.catbox.moe/l44lq7.gif";
+const GIF_OFF = "https://files.catbox.moe/3wtbbb.gif";
+
+const TEMP_DIR = path.join(__dirname, "cache", "whitelist");
+
+fs.ensureDirSync(TEMP_DIR);
 
 // Whitelist storage
-const store = () => {
+function store() {
   const wl = (cfg.whiteListMode ||= {
     enable: false,
     whiteListIds: []
@@ -24,18 +30,18 @@ const store = () => {
   ];
 
   return wl;
-};
+}
 
 // Save config
-const persist = () => {
+function persist() {
   fs.writeFileSync(
     global.client.dirConfig,
     JSON.stringify(cfg, null, 2)
   );
-};
+}
 
-// Select target users
-const pickTargets = (event, args) => {
+// Get target users
+function pickTargets(event, args) {
   const tagged = Object.keys(event.mentions || {});
 
   if (tagged.length) return tagged;
@@ -45,10 +51,10 @@ const pickTargets = (event, args) => {
   }
 
   return args.filter(id => /^\d+$/.test(id));
-};
+}
 
 // Get user names
-const labelUsers = async (usersData, ids) => {
+async function labelUsers(usersData, ids) {
   const rows = await Promise.all(
     ids.map(async id => {
       let name = "Unknown";
@@ -62,44 +68,79 @@ const labelUsers = async (usersData, ids) => {
   );
 
   return rows.join("\n");
-};
+}
 
-// Direct GIF sender
+// Download and send GIF
 async function sendWithGif(api, threadID, messageID, text, gifLink) {
-  let stream;
+  const filePath = path.join(
+    TEMP_DIR,
+    `whitelist_${Date.now()}_${Math.random().toString(36).slice(2)}.gif`
+  );
 
   try {
     const response = await axios.get(gifLink, {
-      responseType: "stream",
+      responseType: "arraybuffer",
       timeout: 30000,
-      maxRedirects: 5
+      maxRedirects: 5,
+      headers: {
+        "User-Agent": "Mozilla/5.0"
+      }
     });
 
-    stream = response.data;
+    const buffer = Buffer.from(response.data);
 
-    api.sendMessage(
-      {
-        body: text,
-        attachment: stream
-      },
-      threadID,
-      err => {
-        if (err) {
-          console.error("[WHITELIST GIF]", err);
-          api.sendMessage(text, threadID);
-        }
-      },
-      messageID
-    );
+    // Validate GIF signature
+    const signature = buffer.subarray(0, 6).toString();
+
+    if (
+      signature !== "GIF87a" &&
+      signature !== "GIF89a"
+    ) {
+      throw new Error("URL did not return a valid GIF");
+    }
+
+    await fs.writeFile(filePath, buffer);
+
+    return await new Promise(resolve => {
+      api.sendMessage(
+        {
+          body: text,
+          attachment: fs.createReadStream(filePath)
+        },
+        threadID,
+        async error => {
+          try {
+            await fs.remove(filePath);
+          } catch (e) {}
+
+          if (error) {
+            console.error("[WHITELIST SEND ERROR]", error);
+
+            api.sendMessage(
+              text,
+              threadID,
+              null,
+              messageID
+            );
+          }
+
+          resolve();
+        },
+        messageID
+      );
+    });
 
   } catch (error) {
     console.error("[WHITELIST GIF ERROR]", error.message);
 
-    if (stream && typeof stream.destroy === "function") {
-      stream.destroy();
-    }
+    await fs.remove(filePath).catch(() => {});
 
-    return api.sendMessage(text, threadID, null, messageID);
+    return api.sendMessage(
+      text,
+      threadID,
+      null,
+      messageID
+    );
   }
 }
 
@@ -107,14 +148,14 @@ module.exports = {
   config: {
     name: "whitelist",
     aliases: ["wl"],
-    version: "2.0",
+    version: "3.0",
     author: "Sumon",
     countDown: 5,
     role: 2,
     category: "owner",
 
     shortDescription: {
-      en: "Manage whitelist mode and allowed users"
+      en: "Manage whitelist mode"
     },
 
     longDescription: {
@@ -137,7 +178,7 @@ module.exports = {
       off: "🔴 WHITELIST MODE IS NOW OFF",
       status: "📋 WHITELIST STATUS: %1",
 
-      noTarget: "⚠️ Please provide a UID, tag someone or reply to a message.",
+      noTarget: "⚠️ Please provide a UID, tag someone or reply.",
 
       added: "✅ SUCCESSFULLY ADDED %1 USER(S):\n%2",
       existed: "ℹ️ ALREADY WHITELISTED (%1):\n%2",
@@ -176,10 +217,9 @@ module.exports = {
     api
   }) {
     const wl = store();
-
     const sub = (args[0] || "").toLowerCase();
 
-    // ENABLE WHITELIST + GIF
+    // Enable
     if (sub === "on") {
       wl.enable = true;
       persist();
@@ -193,7 +233,7 @@ module.exports = {
       );
     }
 
-    // DISABLE WHITELIST + GIF
+    // Disable
     if (sub === "off") {
       wl.enable = false;
       persist();
@@ -207,12 +247,12 @@ module.exports = {
       );
     }
 
-    // TARGET USERS
+    // Targets
     const getTargets = () => [
       ...new Set(pickTargets(event, args.slice(1)))
     ];
 
-    // ADD USERS
+    // Add
     const addUsers = async () => {
       const targets = getTargets();
 
@@ -229,7 +269,6 @@ module.exports = {
       );
 
       wl.whiteListIds.push(...fresh);
-
       persist();
 
       const parts = [];
@@ -257,7 +296,7 @@ module.exports = {
       return parts.join("\n\n");
     };
 
-    // REMOVE USERS
+    // Remove
     const removeUsers = async () => {
       const targets = getTargets();
 
@@ -302,7 +341,7 @@ module.exports = {
       return parts.join("\n\n");
     };
 
-    // LIST USERS
+    // List
     const listUsers = async () => {
       const body = wl.whiteListIds.length
         ? await labelUsers(usersData, wl.whiteListIds)
@@ -315,7 +354,7 @@ module.exports = {
       );
     };
 
-    // COMMAND ALIASES
+    // Aliases
     const aliasMap = {
       "-a": "add",
       "+": "add",
@@ -337,7 +376,7 @@ module.exports = {
       return message.reply(result);
     }
 
-    // DEFAULT STATUS
+    // Status
     return message.reply(
       getLang(
         "status",
